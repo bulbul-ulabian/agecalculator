@@ -1,6 +1,7 @@
 (function () {
   const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
   const WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  const SHORT_DAYS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
   const MIN_YEAR = 1900;
   const MAX_YEAR = 2100;
 
@@ -59,110 +60,198 @@
 
   /* ---------- গাছের বলয় ---------- */
 
-  function randomFrom(seed) {
-    return () => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
+  function drawTrunk(trunk) {
+    const total = trunk.rings.length + 1;
+    const step = Math.min(35, 1100 / total);
+    const delay = (i) => `style="animation-delay:${Math.round(i * step)}ms"`;
 
-  function drawTrunk(years, fraction, seed) {
-    const rnd = randomFrom(seed);
-    const [a, b, c] = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
-    const edge = years === null ? 165 : 125 + 55 * Math.min(1, years / 50); // কম বয়সে গুঁড়ি ছোট
-
-    // কোণ মাপা হয় উপরের দিক থেকে, ঘড়ির কাঁটার দিকে
-    const at = (r, angle) => {
-      const k = r / edge;
-      const w = r * (1 + 0.03 * Math.sin(2 * angle + a) + 0.018 * Math.sin(3 * angle + b) + 0.012 * k * Math.sin(7 * angle + c));
-      return [w * Math.sin(angle), -w * Math.cos(angle)];
-    };
-    const path = (r, part) => {
-      const steps = Math.max(2, Math.round(120 * part));
-      let d = '';
-      for (let i = 0; i <= steps; i++) {
-        const [x, y] = at(r, (i / steps) * part * 2 * Math.PI);
-        d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
-      }
-      return part === 1 ? d + 'Z' : d;
-    };
-
-    let svg = `<path d="${path(edge + 9, 1)}" fill="#44291a"/><path d="${path(edge, 1)}" fill="#ecd3a0"/><circle r="2.5" fill="#9a6532"/>`;
-
-    if (years !== null) {
-      // প্রতিটি বছর একটু আলাদা চওড়া, আসল গাছের মতো
-      const widths = Array.from({ length: years + 1 }, () => 0.7 + rnd() * 0.6);
-      const sum = widths.reduce((x, y) => x + y, 0) + 0.5;
-      const step = Math.min(35, 1100 / (years + 1));
-      let r = 4;
-      let labels = '';
-      widths.forEach((w, i) => {
-        r += (w / sum) * (edge - 4);
-        const delay = `style="animation-delay:${Math.round(i * step)}ms"`;
-        if (i === years) {
-          if (fraction > 0) svg += `<path class="now" pathLength="1" d="${path(r, fraction)}" fill="none" stroke="#cf3820" stroke-width="3.5" stroke-linecap="round" ${delay}/>`;
-          return;
-        }
-        const n = i + 1;
-        const decade = n % 10 === 0;
-        svg += `<path class="r" d="${path(r, 1)}" fill="none" stroke="${decade ? '#6b3f1d' : '#9a6532'}" stroke-width="${decade ? 1.8 : years > 60 ? 0.6 : 0.9}" ${delay}/>`;
-        if (decade) {
-          const [x, y] = at(r, 2.2);
-          labels += `<text class="r" x="${x.toFixed(1)}" y="${y.toFixed(1)}" ${delay}>${bn(n)}</text>`;
-        }
-      });
-      svg += labels;
-    }
+    let svg = `<path d="${trunk.bark}" fill="#44291a"/><path d="${trunk.wood}" fill="#ecd3a0"/><circle r="2.5" fill="#9a6532"/>`;
+    trunk.rings.forEach((g, i) => {
+      svg += `<path class="r" d="${g.d}" fill="none" stroke="${g.color}" stroke-width="${g.width}" ${delay(i)}/>`;
+    });
+    if (trunk.now) svg += `<path class="now" pathLength="1" d="${trunk.now}" fill="none" stroke="#cf3820" stroke-width="3.5" stroke-linecap="round" ${delay(total)}/>`;
+    trunk.rings.forEach((g, i) => {
+      if (g.label) svg += `<text class="r" x="${g.label[0].toFixed(1)}" y="${g.label[1].toFixed(1)}" ${delay(i)}>${bn(g.year)}</text>`;
+    });
 
     const el = $('rings');
     el.classList.remove('grow');
     el.innerHTML = svg;
-    if (years !== null) {
-      void el.getBoundingClientRect();
-      el.classList.add('grow');
-    }
+    void el.getBoundingClientRect();
+    el.classList.add('grow');
   }
 
   /* ---------- ফলাফল দেখানো ---------- */
 
-  let copyText = '';
+  let current = null; // {birth, on, isToday, r, trunk}
+  let ticking = 0;
+
+  // জন্মদিনের রাত ১২টা থেকে মোট সেকেন্ড
+  function elapsedSeconds({ birth, on, isToday }) {
+    const n = new Date();
+    const end = isToday
+      ? Date.UTC(n.getFullYear(), n.getMonth(), n.getDate(), n.getHours(), n.getMinutes(), n.getSeconds())
+      : Date.UTC(on.y, on.m - 1, on.d);
+    return Math.round((end - Date.UTC(birth.y, birth.m - 1, birth.d)) / 1000);
+  }
+  function clockTotals() {
+    const s = elapsedSeconds(current);
+    return { hours: bnNumber(Math.floor(s / 3600)), minutes: bnNumber(Math.floor(s / 60)), seconds: bnNumber(s) };
+  }
+  function clockText() {
+    const n = new Date();
+    const h = n.getHours();
+    const part = h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+    return `${part} ${bn(h % 12 || 12)}:${bn(String(n.getMinutes()).padStart(2, '0'))}`;
+  }
+
+  // এক বছরের কম হলে মাস, এক মাসের কম হলে দিন বড় করে দেখানো হয়
+  function headline(r) {
+    if (r.years) return [r.years, 'বছর', `${bn(r.months)} মাস ${bn(r.days)} দিন`];
+    if (r.months) return [r.months, 'মাস', `${bn(r.days)} দিন`];
+    return [r.days, 'দিন', ''];
+  }
+
+  const isLeapling = (t) => t.m === 2 && t.d === 29;
+  const signRange = (z) => `${bn(z.from.d)} ${MONTHS[z.from.m - 1]} থেকে ${bn(z.to.d)} ${MONTHS[z.to.m - 1]}`;
 
   function show(birth, on, isToday) {
     const r = Age.calculate(birth, on);
-    const rest = `${bn(r.months)} মাস ${bn(r.days)} দিন`;
+    const trunk = Trunk.build(r.years, r.yearFraction, birth.y * 10000 + birth.m * 100 + birth.d);
+    current = { birth, on, isToday, r, trunk };
 
-    $('years').textContent = bn(r.years);
+    const [big, unit, rest] = headline(r);
+    $('big').textContent = bn(big);
+    $('unit').textContent = unit;
     $('rest').textContent = rest;
     $('as-of').textContent = isToday ? `আজ, ${bnDate(on)} পর্যন্ত` : `${bnDate(on)} তারিখে`;
     $('wish').hidden = !r.isBirthday;
     $('wish').textContent = isToday ? 'আজ জন্মদিন। শুভ জন্মদিন!' : 'এই তারিখেই জন্মদিন।';
-    copyText = `জন্মতারিখ: ${bnDate(birth)}\n${bnDate(on)} তারিখে বয়স: ${bn(r.years)} বছর ${rest}`;
-    $('copy').textContent = 'বয়স কপি করুন';
 
-    const leapNote = birth.m === 2 && birth.d === 29 ? '<small>লিপ ইয়ার না হলে ২৮ ফেব্রুয়ারি ধরা হয়</small>' : '';
+    const z = Age.zodiac(birth);
+    const sign = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${Poster.SIGNS[z.index]}"/></svg>`;
+    const leapNote = isLeapling(birth) ? '<small>লিপ ইয়ার না হলে ২৮ ফেব্রুয়ারি ধরা হয়</small>' : '';
+    const clock = clockTotals();
     const facts = [
+      ['রাশি', `${sign}${z.name}<small>${signRange(z)}</small>`],
       ['জন্মবার', WEEKDAYS[r.birthWeekday]],
       ['পরের জন্মদিন', `${bnDate(r.next)}<small>${WEEKDAYS[r.nextWeekday]}, ${bn(r.daysToNext)} দিন বাকি</small>${leapNote}`],
       ['মোট মাস', bnNumber(r.totalMonths)],
       ['মোট সপ্তাহ', bnNumber(r.totalWeeks)],
       ['মোট দিন', bnNumber(r.totalDays)],
+      ['মোট ঘণ্টা', `<span id="hours">${clock.hours}</span>`],
+      ['মোট মিনিট', `<span id="minutes">${clock.minutes}</span>`],
+      ['মোট সেকেন্ড', `<span id="seconds">${clock.seconds}</span><small>জন্মদিনের রাত ১২টা থেকে ধরে</small>`],
     ];
     $('facts').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
-    drawTrunk(r.years, r.yearFraction, birth.y * 10000 + birth.m * 100 + birth.d);
+    $('birthdays').innerHTML = Age.upcoming(birth, on, 20)
+      .map((b) => `<li><span>${bnDate(b.date)}</span><span>${WEEKDAYS[b.weekday]}</span><b>${bn(b.age)} বছর</b></li>`)
+      .join('');
+
+    drawTrunk(trunk);
     $('rings').setAttribute('aria-label', `গাছের গুঁড়িতে ${bn(r.years)}টি বলয়`);
     $('caption').textContent = r.years === 0
       ? 'লাল দাগটি জীবনের প্রথম বছর, এখনো গড়ে উঠছে।'
       : `${bn(r.years)}টি বলয়, প্রতিটি এক বছর।` + (r.yearFraction > 0 ? ' লাল দাগটি চলতি বছর, যতটুকু পার হয়েছে।' : '');
 
-    $('answer').hidden = false;
-    $('facts').hidden = false;
-    $('answer').focus({ preventScroll: true });
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('answer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    ['answer', 'facts', 'poster', 'upcoming'].forEach((id) => { $(id).hidden = false; });
+
+    clearInterval(ticking);
+    if (isToday) ticking = setInterval(tick, 1000);
+    makePoster();
   }
+
+  function tick() {
+    const now = today();
+    if (now.d !== current.on.d || now.m !== current.on.m) {
+      show(current.birth, now, true); // রাত ১২টা পার হয়েছে
+      return;
+    }
+    const clock = clockTotals();
+    ['hours', 'minutes', 'seconds'].forEach((id) => { $(id).textContent = clock[id]; });
+  }
+
+  /* ---------- পোস্টার ও কপি ---------- */
+
+  let posterFile = null;
+  let posterUrl = '';
+  let posterJob = 0;
+
+  function posterData() {
+    const { birth, on, isToday, r, trunk } = current;
+    const [big, unit, rest] = headline(r);
+    const z = Age.zodiac(birth);
+    const clock = clockTotals();
+    const web = /^https?:/.test(location.protocol);
+    return {
+      name: $('name').value.trim(),
+      born: `জন্ম ${bnDate(birth)}, ${WEEKDAYS[r.birthWeekday]}`,
+      trunk,
+      big: bn(big),
+      unit,
+      rest,
+      sign: { index: z.index, name: z.name, range: signRange(z) },
+      next: `${bn(r.daysToNext)} দিন বাকি`,
+      totals: [
+        ['মাস', bnNumber(r.totalMonths)], ['সপ্তাহ', bnNumber(r.totalWeeks)], ['দিন', bnNumber(r.totalDays)],
+        ['ঘণ্টা', clock.hours], ['মিনিট', clock.minutes], ['সেকেন্ড', clock.seconds],
+      ],
+      birthdaysTitle: `পরের ২০টি জন্মদিন, ${isLeapling(birth) ? '২৯ বা ২৮ ফেব্রুয়ারি' : `${bn(birth.d)} ${MONTHS[birth.m - 1]}`}`,
+      birthdays: Age.upcoming(birth, on, 20).map((b) => [bn(b.date.y), SHORT_DAYS[b.weekday], bn(b.age)]),
+      asOf: isToday ? `${bnDate(on)}, ${clockText()} পর্যন্ত` : `${bnDate(on)} তারিখের হিসাব`,
+      site: web ? (location.host + location.pathname).replace(/(index\.html)?$/, '').replace(/\/$/, '') : '',
+    };
+  }
+
+  function summary() {
+    const { birth, on, r } = current;
+    const [big, unit, rest] = headline(r);
+    const clock = clockTotals();
+    return [
+      `জন্মতারিখ: ${bnDate(birth)}, ${WEEKDAYS[r.birthWeekday]}`,
+      `${bnDate(on)} তারিখে বয়স: ${bn(big)} ${unit} ${rest}`.trim(),
+      `রাশি: ${Age.zodiac(birth).name}`,
+      `মোট ${bnNumber(r.totalDays)} দিন, ${clock.hours} ঘণ্টা, ${clock.minutes} মিনিট, ${clock.seconds} সেকেন্ড`,
+      `পরের জন্মদিন: ${bnDate(r.next)}, ${WEEKDAYS[r.nextWeekday]}`,
+    ].join('\n');
+  }
+
+  async function makePoster() {
+    const job = ++posterJob;
+    $('share').disabled = true;
+    try {
+      const blob = await Poster.draw(posterData());
+      if (job !== posterJob) return; // এর মধ্যে নতুন পোস্টার শুরু হয়েছে
+      posterFile = new File([blob], 'boyosh-poster.png', { type: 'image/png' });
+      if (posterUrl) URL.revokeObjectURL(posterUrl);
+      posterUrl = URL.createObjectURL(blob);
+      $('poster-image').src = posterUrl;
+      $('poster-image').alt = `বয়সের পোস্টার। ${summary()}`;
+      $('save').href = posterUrl;
+      const canShare = !!navigator.canShare && navigator.canShare({ files: [posterFile] });
+      $('share').hidden = !canShare;
+      $('share-note').textContent = canShare ? '' : 'ছবিটি সেভ করে WhatsApp, Facebook বা যেকোনো অ্যাপে শেয়ার করুন।';
+    } catch (err) {
+      if (job === posterJob) $('share-note').textContent = 'পোস্টার তৈরি হয়নি। আবার "বয়স দেখুন" চাপুন।';
+    }
+    if (job === posterJob) $('share').disabled = false;
+  }
+
+  let typing = 0;
+  $('name').addEventListener('input', () => {
+    $('share').disabled = true;
+    clearTimeout(typing);
+    typing = setTimeout(makePoster, 300);
+  });
+
+  $('share').addEventListener('click', async () => {
+    try {
+      await navigator.share({ files: [posterFile] });
+    } catch (err) {
+      if (err.name !== 'AbortError') $('share-note').textContent = 'শেয়ার করা যায়নি। ছবিটি সেভ করে শেয়ার করুন।';
+    }
+  });
 
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -176,6 +265,9 @@
       return;
     }
     show(birth, on, isToday);
+    $('answer').focus({ preventScroll: true });
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('answer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
   });
 
   $('form').addEventListener('change', (e) => {
@@ -184,6 +276,7 @@
   });
 
   $('copy').addEventListener('click', async () => {
+    const copyText = summary();
     let ok = true;
     try {
       await navigator.clipboard.writeText(copyText);
@@ -196,9 +289,9 @@
       area.remove();
     }
     $('copy').textContent = ok ? 'কপি হয়েছে' : 'কপি হয়নি, আবার চাপুন';
-    setTimeout(() => { $('copy').textContent = 'বয়স কপি করুন'; }, 2000);
+    setTimeout(() => { $('copy').textContent = 'লেখা কপি করুন'; }, 2000);
   });
 
   $('version').textContent = bn($('version').textContent);
-  drawTrunk(null, 0, 7);
+  drawTrunk(Trunk.build(null, 0, 7));
 })();

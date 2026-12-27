@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>বয়স ক্যালকুলেটর</title>
-  <meta name="description" content="জন্মতারিখ দিয়ে বছর, মাস ও দিনে সঠিক বয়স জানুন। আজকের বয়স বা যেকোনো নির্দিষ্ট তারিখের বয়স।">
+  <meta name="description" content="জন্মতারিখ দিয়ে বছর, মাস, দিন, ঘণ্টা, মিনিট ও সেকেন্ডে বয়স এবং রাশি জানুন। আজকের বয়স বা যেকোনো নির্দিষ্ট তারিখের বয়স।">
   <meta name="theme-color" content="#1f4d3c">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.0.0">
+  <link rel="stylesheet" href="style.css?v=1.1.0">
 </head>
 <body>
   <main>
@@ -47,26 +47,48 @@
     </section>
 
     <section class="answer" id="answer" tabindex="-1" aria-live="polite" hidden>
-      <p class="age"><span class="years"><b id="years"></b> বছর</span> <span class="rest" id="rest"></span></p>
+      <p class="age"><span class="years"><b id="big"></b> <span id="unit"></span></span> <span class="rest" id="rest"></span></p>
       <p class="as-of" id="as-of"></p>
       <p class="wish" id="wish" hidden></p>
-      <button type="button" class="copy" id="copy">বয়স কপি করুন</button>
+      <p class="actions">
+        <a class="plain" href="#poster">পোস্টার দেখুন</a>
+        <button type="button" class="plain" id="copy">লেখা কপি করুন</button>
+      </p>
     </section>
 
+    <dl class="facts" id="facts" hidden></dl>
+
+    <div class="side">
     <figure class="trunk">
       <svg id="rings" viewBox="-200 -200 400 400" role="img" aria-label="গাছের গুঁড়ির বলয়"></svg>
       <figcaption id="caption">গাছ প্রতি বছর একটি করে বলয় গড়ে। জন্মতারিখ দিলে আপনার বছরগুলোও এখানে ফুটে উঠবে।</figcaption>
     </figure>
 
-    <dl class="facts" id="facts" hidden></dl>
+    <section class="poster" id="poster" hidden>
+      <h2>পোস্টার শেয়ার করুন</h2>
+      <label for="name">পোস্টারে যে নাম থাকবে (না দিলেও চলবে)</label>
+      <input id="name" type="text" maxlength="60" autocomplete="name">
+      <img id="poster-image" width="1080" height="1920" alt="">
+      <button type="button" class="go" id="share">পোস্টার শেয়ার করুন</button>
+      <a class="plain" id="save" download="boyosh-poster.png">ছবি সেভ করুন</a>
+      <p class="hint" id="share-note" role="status"></p>
+    </section>
+    </div>
+
+    <section class="upcoming" id="upcoming" hidden>
+      <h2>পরের ২০টি জন্মদিন</h2>
+      <ol id="birthdays"></ol>
+    </section>
 
     <footer>
       <p>আপনার জন্মতারিখ কোথাও পাঠানো বা জমা রাখা হয় না।</p>
-      <p>ভার্সন <span id="version">1.0.0</span></p>
+      <p>ভার্সন <span id="version">1.1.0</span></p>
     </footer>
   </main>
 
-  <script src="age.js?v=1.0.0"></script>
-  <script src="app.js?v=1.0.0"></script>
+  <script src="age.js?v=1.1.0"></script>
+  <script src="trunk.js?v=1.1.0"></script>
+  <script src="poster.js?v=1.1.0"></script>
+  <script src="app.js?v=1.1.0"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 
 নম্বর `vMAJOR.MINOR.PATCH`: ভুল ঠিক করলে PATCH, নতুন সুবিধা যোগ হলে MINOR, পুরো নকশা বা কাজের ধরন বদলালে MAJOR বাড়বে।
 
-1. `VERSION`, `index.html`-এর `?v=` (৩ জায়গায়) ও footer-এর নম্বর বদলান।
+1. `VERSION`, `index.html`-এর `?v=` (সব জায়গায়) ও footer-এর নম্বর বদলান।
 2. `CHANGELOG.md`-এর উপরে নতুন ভার্সনের অংশ যোগ করুন।
 3. `node tests/age.test.js` চালান।
 4. `vX.Y.Z: কী বদলেছে` নামে commit করে `main` push করুন।

@@ -42,7 +42,31 @@
     };
   }
 
-  const api = { calculate, daysInMonth };
+  // পরের count-টি জন্মদিন
+  function upcoming(birth, on, count) {
+    const { years } = calculate(birth, on);
+    return Array.from({ length: count }, (_, i) => {
+      const age = years + i + 1;
+      const date = addMonths(birth, age * 12);
+      return { age, date, weekday: weekday(date) };
+    });
+  }
+
+  // বাংলা পত্রিকার প্রচলিত তারিখ অনুযায়ী (সূর্য রাশি): [নাম, শুরুর মাস, শুরুর দিন]
+  const ZODIAC = [
+    ['মেষ', 3, 21], ['বৃষ', 4, 21], ['মিথুন', 5, 22], ['কর্কট', 6, 22], ['সিংহ', 7, 23], ['কন্যা', 8, 24],
+    ['তুলা', 9, 24], ['বৃশ্চিক', 10, 24], ['ধনু', 11, 23], ['মকর', 12, 22], ['কুম্ভ', 1, 21], ['মীন', 2, 19],
+  ];
+  function zodiac(t) {
+    // ওই মাসে যে রাশি শুরু হয়, তারিখ তার আগে হলে আগের রাশি
+    let index = ZODIAC.findIndex((z) => z[1] === t.m);
+    if (t.d < ZODIAC[index][2]) index = (index + 11) % 12;
+    const [name, m, d] = ZODIAC[index];
+    const after = ZODIAC[(index + 1) % 12];
+    return { index, name, from: { m, d }, to: { m: after[1], d: after[2] - 1 } };
+  }
+
+  const api = { calculate, daysInMonth, upcoming, zodiac };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Age = api;
 })(this);
