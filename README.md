@@ -4,6 +4,6 @@
 
 - সাইট: https://bulbul-ulabian.github.io/agecalculator/ (GitHub Pages চালু করার পর)
 - কোন ভার্সনে কী বদলেছে: [CHANGELOG.md](CHANGELOG.md)
-- পুরোনো সব ভার্সন: [Tags](https://github.com/bulbul-ulabian/agecalculator/tags)
+- পুরোনো সব ভার্সন: [Branches](https://github.com/bulbul-ulabian/agecalculator/branches/all), প্রতিটি `release/vX.Y.Z` নামে
 
 ফন্ট: Anek Bangla, SIL Open Font License ([fonts/LICENSE](fonts/LICENSE))।
