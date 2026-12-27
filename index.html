@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>বয়স ক্যালকুলেটর</title>
+  <meta name="description" content="জন্মতারিখ দিয়ে বছর, মাস ও দিনে সঠিক বয়স জানুন। আজকের বয়স বা যেকোনো নির্দিষ্ট তারিখের বয়স।">
+  <meta name="theme-color" content="#1f4d3c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+  <main>
+    <section class="ask">
+      <h1>বয়স ক্যালকুলেটর</h1>
+
+      <form id="form" novalidate>
+        <fieldset id="birth">
+          <legend>জন্মতারিখ</legend>
+          <div class="date">
+            <label>দিন <input name="d" type="text" inputmode="numeric" maxlength="2" autocomplete="bday-day"></label>
+            <label>মাস <select name="m" autocomplete="bday-month"></select></label>
+            <label>সাল <input name="y" type="text" inputmode="numeric" maxlength="4" autocomplete="bday-year"></label>
+          </div>
+          <p class="error" id="birth-error" role="alert"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>কোন দিনের বয়স জানতে চান?</legend>
+          <div class="choice">
+            <label><input type="radio" name="when" value="today" checked><span>আজকের</span></label>
+            <label><input type="radio" name="when" value="other"><span>অন্য তারিখের</span></label>
+          </div>
+          <div id="on" hidden>
+            <p class="hint">চাকরি বা ভর্তির আবেদনে যে তারিখের বয়স চাওয়া হয়েছে, সেটি দিন।</p>
+            <div class="date">
+              <label>দিন <input name="d" type="text" inputmode="numeric" maxlength="2" autocomplete="off"></label>
+              <label>মাস <select name="m" autocomplete="off"></select></label>
+              <label>সাল <input name="y" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+            </div>
+            <p class="error" id="on-error" role="alert"></p>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="go">বয়স দেখুন</button>
+      </form>
+    </section>
+
+    <section class="answer" id="answer" tabindex="-1" aria-live="polite" hidden>
+      <p class="age"><span class="years"><b id="years"></b> বছর</span> <span class="rest" id="rest"></span></p>
+      <p class="as-of" id="as-of"></p>
+      <p class="wish" id="wish" hidden></p>
+      <button type="button" class="copy" id="copy">বয়স কপি করুন</button>
+    </section>
+
+    <figure class="trunk">
+      <svg id="rings" viewBox="-200 -200 400 400" role="img" aria-label="গাছের গুঁড়ির বলয়"></svg>
+      <figcaption id="caption">গাছ প্রতি বছর একটি করে বলয় গড়ে। জন্মতারিখ দিলে আপনার বছরগুলোও এখানে ফুটে উঠবে।</figcaption>
+    </figure>
+
+    <dl class="facts" id="facts" hidden></dl>
+
+    <footer>
+      <p>আপনার জন্মতারিখ কোথাও পাঠানো বা জমা রাখা হয় না।</p>
+      <p>ভার্সন <span id="version">1.0.0</span></p>
+    </footer>
+  </main>
+
+  <script src="age.js?v=1.0.0"></script>
+  <script src="app.js?v=1.0.0"></script>
+</body>
+</html>

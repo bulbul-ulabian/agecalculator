@@ -1,0 +1,178 @@
+@font-face {
+  font-family: "Anek Bangla";
+  src: url("fonts/anek-bangla-bengali.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
+}
+@font-face {
+  font-family: "Anek Bangla";
+  src: url("fonts/anek-bangla-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+:root {
+  --leaf: #1f4d3c;
+  --leaf-deep: #163a2d;
+  --leaf-line: #47705f;
+  --sapwood: #ecd3a0;
+  --ring: #9a6532;
+  --bark: #44291a;
+  --flower: #cf3820;
+  --pale: #f6e9cb;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--leaf); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--pale);
+  font: 400 1.125rem/1.55 "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  gap: 2rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2rem;
+}
+main > * { min-width: 0; }
+
+h1 { margin: 0 0 1.25rem; font-size: 2.125rem; font-weight: 700; line-height: 1.2; }
+
+/* ফর্ম: বড় সংখ্যাটির অদৃশ্য অংশ যেন বোতাম ঢেকে না ফেলে */
+.ask { position: relative; z-index: 1; }
+fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .5rem; font-size: 1.25rem; font-weight: 600; }
+
+.date { display: grid; grid-template-columns: 4.25rem 1fr 5.75rem; gap: .625rem; }
+.date label { display: block; min-width: 0; font-size: 1rem; }
+.date input, .date select {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  margin-top: .125rem;
+  padding: 0 .75rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background-color: var(--pale);
+  color: var(--bark);
+  font: 600 1.25rem/1 "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+}
+.date select {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2344291a' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .75rem center;
+  background-size: .75rem;
+}
+.date [aria-invalid="true"] { border-color: #ff9a7a; }
+
+.error { margin: .5rem 0 0; color: #ffc2ac; font-weight: 500; }
+.error:empty { display: none; }
+.hint { margin: .875rem 0 .625rem; }
+
+.choice { display: grid; grid-template-columns: 1fr 1fr; }
+.choice input { position: absolute; opacity: 0; }
+.choice span {
+  display: grid;
+  place-items: center;
+  height: 3rem;
+  border: 2px solid var(--leaf-line);
+  font-weight: 500;
+  cursor: pointer;
+}
+.choice label:first-child span { border-radius: 4px 0 0 4px; border-right: 0; }
+.choice label:last-child span { border-radius: 0 4px 4px 0; border-left: 0; }
+.choice input:checked + span { background: var(--sapwood); border-color: var(--sapwood); color: var(--bark); font-weight: 600; }
+
+button { font-family: inherit; cursor: pointer; }
+.go {
+  width: 100%;
+  height: 3.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--flower);
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.go:active { background: #b02d18; }
+
+:focus-visible, .choice input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+.answer:focus { outline: 0; }
+
+/* ফলাফল */
+.answer { scroll-margin-top: 1rem; }
+.age { margin: 0; line-height: 1; color: var(--sapwood); }
+.years { display: block; font-size: 2.5rem; font-weight: 600; }
+.years b { font-size: clamp(7rem, 40vw, 11rem); font-weight: 800; line-height: .95; letter-spacing: -.02em; margin-right: .04em; }
+.rest { display: block; margin-top: .25rem; font-size: 2.25rem; font-weight: 600; line-height: 1.25; }
+.as-of { margin: .5rem 0 0; }
+.wish { margin: .75rem 0 0; font-size: 1.5rem; font-weight: 700; color: #fff; }
+.copy {
+  margin-top: 1rem;
+  height: 3rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--leaf-line);
+  border-radius: 4px;
+  background: none;
+  color: var(--pale);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* গুঁড়ি */
+.trunk { margin: 0; }
+.trunk svg { display: block; width: 100%; max-width: 34rem; margin: 0 auto; }
+.trunk text { font: 700 11px "Anek Bangla", sans-serif; fill: var(--bark); stroke: var(--sapwood); stroke-width: 4px; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
+figcaption { max-width: 30rem; margin: .75rem auto 0; text-align: center; text-wrap: balance; }
+
+.grow .r { animation: ring .35s ease-out both; }
+.grow .now { stroke-dasharray: 1; animation: draw .7s ease-out both; }
+@keyframes ring { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .grow .r, .grow .now { animation: none; } }
+
+/* তথ্য */
+.facts { margin: 0; }
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--leaf-line);
+}
+.facts dt { flex: none; }
+.facts dd { margin: 0; text-align: right; font-size: 1.25rem; font-weight: 600; }
+.facts small { display: block; font-size: 1rem; font-weight: 400; }
+
+footer { font-size: 1rem; }
+footer p { margin: 0; }
+
+@media (min-width: 56rem) {
+  main {
+    grid-template-columns: 24rem 1fr;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 4rem;
+    padding: 3rem 2rem;
+  }
+  .ask, .answer, .facts, footer { grid-column: 1; }
+  .trunk { grid-column: 2; grid-row: 1 / span 4; }
+  .trunk { position: sticky; top: 2rem; align-self: start; }
+  .trunk svg { max-width: 38rem; }
+}
+
+@media (max-width: 22.5rem) {
+  .date { grid-template-columns: 3.5rem 1fr 4.75rem; gap: .5rem; }
+  .date input, .date select { padding-left: .5rem; font-size: 1.125rem; }
+  .date select { padding-right: 1.5rem; background-position: right .5rem center; }
+}
